@@ -1567,7 +1567,7 @@ namespace QuickEditor
         /// <param name="height">Set the button's height.</param>
         public static void Toggle(SerializedProperty serializedProperty, string trueText, GUIStyle trueStyle, string falseText, GUIStyle falseStyle, float width, float height)
         {
-            serializedProperty.boolValue = serializedProperty.boolValue ? GUILayout.Toggle(serializedProperty.boolValue, trueText, trueStyle, GUILayout.Width(width), GUILayout.Height(height)) : GUILayout.Toggle(serializedProperty.boolValue, falseText, falseStyle, GUILayout.Width(width), GUILayout.Height(height));
+            SetBoolIfChanged(serializedProperty, serializedProperty.boolValue ? GUILayout.Toggle(serializedProperty.boolValue, trueText, trueStyle, GUILayout.Width(width), GUILayout.Height(height)) : GUILayout.Toggle(serializedProperty.boolValue, falseText, falseStyle, GUILayout.Width(width), GUILayout.Height(height)));
         }
         /// <summary>
         /// Make an on/off toggle button.
@@ -1579,7 +1579,7 @@ namespace QuickEditor
         /// <param name="falseStyle">The style to use when false.</param>
         public static void Toggle(SerializedProperty serializedProperty, string trueText, GUIStyle trueStyle, string falseText, GUIStyle falseStyle)
         {
-            serializedProperty.boolValue = serializedProperty.boolValue ? GUILayout.Toggle(serializedProperty.boolValue, trueText, trueStyle) : GUILayout.Toggle(serializedProperty.boolValue, falseText, falseStyle);
+            SetBoolIfChanged(serializedProperty, serializedProperty.boolValue ? GUILayout.Toggle(serializedProperty.boolValue, trueText, trueStyle) : GUILayout.Toggle(serializedProperty.boolValue, falseText, falseStyle));
         }
         /// <summary>
         /// Make an on/off toggle button.
@@ -1591,7 +1591,7 @@ namespace QuickEditor
         /// <param name="height">Set the button's height.</param>
         public static void Toggle(SerializedProperty serializedProperty, GUIStyle trueStyle, GUIStyle falseStyle, float width, float height)
         {
-            serializedProperty.boolValue = serializedProperty.boolValue ? GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, trueStyle, GUILayout.Width(width), GUILayout.Height(height)) : GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, falseStyle, GUILayout.Width(width), GUILayout.Height(height));
+            SetBoolIfChanged(serializedProperty, serializedProperty.boolValue ? GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, trueStyle, GUILayout.Width(width), GUILayout.Height(height)) : GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, falseStyle, GUILayout.Width(width), GUILayout.Height(height)));
         }
         /// <summary>
         /// Make an on/off toggle button.
@@ -1601,7 +1601,7 @@ namespace QuickEditor
         /// <param name="falseStyle">The style to use when false.</param>
         public static void Toggle(SerializedProperty serializedProperty, GUIStyle trueStyle, GUIStyle falseStyle)
         {
-            serializedProperty.boolValue = serializedProperty.boolValue ? GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, trueStyle) : GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, falseStyle);
+            SetBoolIfChanged(serializedProperty, serializedProperty.boolValue ? GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, trueStyle) : GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, falseStyle));
         }
         /// <summary>
         /// Make an on/off toggle button.
@@ -1613,7 +1613,7 @@ namespace QuickEditor
         /// <param name="height">Set the button's height.</param>
         public static void Toggle(SerializedProperty serializedProperty, string text, GUIStyle style, float width, float height)
         {
-            serializedProperty.boolValue = GUILayout.Toggle(serializedProperty.boolValue, text, style, GUILayout.Width(width), GUILayout.Height(height));
+            SetBoolIfChanged(serializedProperty, GUILayout.Toggle(serializedProperty.boolValue, text, style, GUILayout.Width(width), GUILayout.Height(height)));
         }
         /// <summary>
         /// Make an on/off toggle button.
@@ -1623,7 +1623,7 @@ namespace QuickEditor
         /// <param name="style">The style to use.</param>
         public static void Toggle(SerializedProperty serializedProperty, string text, GUIStyle style)
         {
-            serializedProperty.boolValue = GUILayout.Toggle(serializedProperty.boolValue, text, style);
+            SetBoolIfChanged(serializedProperty, GUILayout.Toggle(serializedProperty.boolValue, text, style));
         }
         /// <summary>
         /// Make an on/off toggle button.
@@ -1634,7 +1634,7 @@ namespace QuickEditor
         /// <param name="height">Set the button's height.</param>
         public static void Toggle(SerializedProperty serializedProperty, GUIStyle style, float width, float height)
         {
-            serializedProperty.boolValue = GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, style, GUILayout.Width(width), GUILayout.Height(height));
+            SetBoolIfChanged(serializedProperty, GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, style, GUILayout.Width(width), GUILayout.Height(height)));
         }
         /// <summary>
         /// Make an on/off toggle button.
@@ -1643,7 +1643,7 @@ namespace QuickEditor
         /// <param name="style">The style to use.</param>
         public static void Toggle(SerializedProperty serializedProperty, GUIStyle style)
         {
-            serializedProperty.boolValue = GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, style, GUILayout.Width(12));
+            SetBoolIfChanged(serializedProperty, GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, style, GUILayout.Width(12)));
         }
         /// <summary>
         /// Make an on/off toggle button. This is a shhorthand method for the native GUILayout.Toggle method.
@@ -1652,7 +1652,7 @@ namespace QuickEditor
         /// <param name="text">The text label to use.</param>
         public static void Toggle(SerializedProperty serializedProperty, string text)
         {
-            serializedProperty.boolValue = GUILayout.Toggle(serializedProperty.boolValue, text, QStyles.GetStyle(QStyles.GetStyleName(Style.Default.Toggle)));
+            SetBoolIfChanged(serializedProperty, GUILayout.Toggle(serializedProperty.boolValue, text, QStyles.GetStyle(QStyles.GetStyleName(Style.Default.Toggle))));
         }
         /// <summary>
         /// Make an on/off toggle button. This is a shhorthand method for the native GUILayout.Toggle method.
@@ -1660,9 +1660,15 @@ namespace QuickEditor
         /// <param name="serializedProperty">The SerializedProperty to make a toggle for.</param>
         public static void Toggle(SerializedProperty serializedProperty)
         {
-            serializedProperty.boolValue = GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, QStyles.GetStyle(QStyles.GetStyleName(Style.Default.Toggle)), GUILayout.Width(12));
+            SetBoolIfChanged(serializedProperty, GUILayout.Toggle(serializedProperty.boolValue, GUIContent.none, QStyles.GetStyle(QStyles.GetStyleName(Style.Default.Toggle)), GUILayout.Width(12)));
         }
         #endregion
+
+        // chỉ ghi khi giá trị thật sự đổi: gán vô điều kiện khi chọn nhiều object sẽ chép giá trị của object đầu sang tất cả
+        private static void SetBoolIfChanged(SerializedProperty serializedProperty, bool value)
+        {
+            if (value != serializedProperty.boolValue) { serializedProperty.boolValue = value; }
+        }
 
         #region QToggle
         /// <summary>
@@ -1823,7 +1829,10 @@ namespace QuickEditor
         /// <param name="serializedProperty">SerializedProperty of an enum variable that you want to show and change.</param>
         public static void Popup(SerializedProperty serializedProperty)
         {
-            serializedProperty.enumValueIndex = EditorGUILayout.Popup(serializedProperty.enumValueIndex, serializedProperty.enumDisplayNames);
+            EditorGUI.showMixedValue = serializedProperty.hasMultipleDifferentValues;
+            int index = EditorGUILayout.Popup(serializedProperty.enumValueIndex, serializedProperty.enumDisplayNames);
+            EditorGUI.showMixedValue = false;
+            if (index != serializedProperty.enumValueIndex) { serializedProperty.enumValueIndex = index; }
         }
 
         /// <summary>
@@ -1835,7 +1844,10 @@ namespace QuickEditor
         /// <param name="width">Set the popup's width.</param>
         public static void Popup(SerializedProperty serializedProperty, float width)
         {
-            serializedProperty.enumValueIndex = EditorGUILayout.Popup(serializedProperty.enumValueIndex, serializedProperty.enumDisplayNames, GUILayout.Width(width));
+            EditorGUI.showMixedValue = serializedProperty.hasMultipleDifferentValues;
+            int index = EditorGUILayout.Popup(serializedProperty.enumValueIndex, serializedProperty.enumDisplayNames, GUILayout.Width(width));
+            EditorGUI.showMixedValue = false;
+            if (index != serializedProperty.enumValueIndex) { serializedProperty.enumValueIndex = index; }
         }
         #endregion
 

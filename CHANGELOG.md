@@ -4,6 +4,17 @@ Tất cả thay đổi đáng chú ý của VTC UI được ghi ở đây.
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [2.0.2] - 2026-12-02
+
+### Fixed
+- Chọn nhiều UIPanel / UIElement / UIButton cùng lúc thì setting của object đầu tiên bị chép sang tất
+  cả, dù không sửa gì (các ô tick, ô chọn và màu nền ghi giá trị mỗi lần vẽ inspector). Giờ chỉ ghi
+  khi người dùng thật sự đổi; ô màu nền và ô chọn hiện "—" khi các object khác giá trị.
+- Sửa animation (In/Out, OnClick, Normal Loop và các nút M/R/S/F) khi chọn nhiều object chỉ đổi object
+  đầu tiên. Giờ field vừa sửa được áp cho mọi object đang chọn, các field khác giữ giá trị riêng.
+- Nút Get Position / Set Position dùng vị trí của từng object thay vì chép vị trí object đầu tiên.
+- Canvas, CanvasGroup, GraphicRaycaster được tự thêm cho mọi object đang chọn, không chỉ object đầu tiên.
+
 ## [2.0.1] - 2026-12-02
 
 ### Fixed

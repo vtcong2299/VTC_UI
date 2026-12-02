@@ -470,8 +470,8 @@ namespace Vtcong.Core.Editor
         void DrawOnClick(float width)
         {
             DUIUtils.DrawBarWithEnableDisableButton("OnClick", useOnClickAnimations, showOnClick, width, BarHeight);
-            if(loadOnClickPunchPresetAtRuntime.boolValue) { loadOnClickStatePresetAtRuntime.boolValue = false; }
-            if(loadOnClickStatePresetAtRuntime.boolValue) { loadOnClickPunchPresetAtRuntime.boolValue = false; }
+            if(loadOnClickPunchPresetAtRuntime.boolValue && loadOnClickStatePresetAtRuntime.boolValue) { loadOnClickStatePresetAtRuntime.boolValue = false; }
+            if(loadOnClickStatePresetAtRuntime.boolValue && loadOnClickPunchPresetAtRuntime.boolValue) { loadOnClickPunchPresetAtRuntime.boolValue = false; }
             DUIUtils.DrawLoadPresetInfoMessage("OnClickLoadPresetAtRuntime",
                                                infoMessage,
                                                useOnClickAnimations.boolValue && (loadOnClickPunchPresetAtRuntime.boolValue || loadOnClickStatePresetAtRuntime.boolValue),
@@ -497,8 +497,8 @@ namespace Vtcong.Core.Editor
                         QUI.Space(SPACE_2 * showOnClick.faded);
                         switch(uiButton.onClickAnimationType)
                         {
-                            case UIButton.ButtonAnimationType.Punch: DUIUtils.DrawPunch(uiButton.onClickPunch, uiButton, width - SPACE_8); break;
-                            case UIButton.ButtonAnimationType.State: DUIUtils.DrawAnim(uiButton.onClickState, uiButton, width - SPACE_8); break;
+                            case UIButton.ButtonAnimationType.Punch: DUIUtils.DrawMultiEdit(targets, "onClickPunch", () => DUIUtils.DrawPunch(uiButton.onClickPunch, uiButton, width - SPACE_8)); break;
+                            case UIButton.ButtonAnimationType.State: DUIUtils.DrawMultiEdit(targets, "onClickState", () => DUIUtils.DrawAnim(uiButton.onClickState, uiButton, width - SPACE_8)); break;
                         }
                         QUI.Space(SPACE_4 * showOnClick.faded);
                         DrawOnClickSound(width - SPACE_8);
@@ -666,7 +666,7 @@ namespace Vtcong.Core.Editor
             QUI.BeginHorizontal(width);
             {
                 DrawLoopBar(loopType + " Loop Animations", enabled, loadPresetAtRuntime, showAnimation, newPreset, width, BarHeight);
-                DrawLoopButtons(loopType, BarHeight, BarHeight);
+                DUIUtils.DrawMultiEdit(targets, "normalLoop", () => DrawLoopButtons(loopType, BarHeight, BarHeight));
             }
             QUI.EndHorizontal();
 
@@ -680,7 +680,7 @@ namespace Vtcong.Core.Editor
                     QUI.BeginVertical(width - SPACE_8);
                     {
                         QUI.Space(SPACE_2 * showAnimation.faded);
-                        DUIUtils.DrawLoop(uiButton.normalLoop, target, width - SPACE_8); //draw loop animations - generic method
+                        DUIUtils.DrawMultiEdit(targets, "normalLoop", () => DUIUtils.DrawLoop(uiButton.normalLoop, target, width - SPACE_8)); //draw loop animations - generic method
                         QUI.Space(SPACE_16 * showAnimation.faded);
                     }
                     QUI.EndVertical();

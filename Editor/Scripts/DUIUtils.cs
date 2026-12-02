@@ -264,6 +264,52 @@ namespace  Vtcong.Core.Editor
         static int tempInt;
         static Vector3 tempVector3;
 
+        /// <summary>
+        /// Vẽ phần dữ liệu animation được sửa trực tiếp trên object đầu tiên (<paramref name="targets"/>[0]).
+        /// Khi chọn nhiều object, chỉ các field vừa đổi được chép sang các object còn lại; field không đụng tới giữ nguyên giá trị riêng.
+        /// </summary>
+        public static void DrawMultiEdit(Object[] targets, string propertyPath, System.Action draw)
+        {
+            if (targets == null || targets.Length < 2 || targets[0] == null)
+            {
+                draw();
+                return;
+            }
+
+            using var before = new SerializedObject(targets[0]);
+            draw();
+
+            using var after = new SerializedObject(targets[0]);
+            var root = after.FindProperty(propertyPath);
+            if (root == null) { return; }
+
+            var others = new Object[targets.Length - 1];
+            System.Array.Copy(targets, 1, others, 0, others.Length);
+            SerializedObject destination = null;
+
+            var end = root.GetEndProperty();
+            var iterator = root.Copy();
+            bool enterChildren = true;
+            while (iterator.Next(enterChildren) && !SerializedProperty.EqualContents(iterator, end))
+            {
+                // đi vào struct/class lồng nhau, còn mảng và kiểu có sẵn (Vector3, Color, AnimationCurve...) so sánh nguyên khối
+                enterChildren = iterator.propertyType == SerializedPropertyType.Generic && iterator.hasChildren && !iterator.isArray;
+                if (enterChildren) { continue; }
+
+                var old = before.FindProperty(iterator.propertyPath);
+                if (old != null && SerializedProperty.DataEquals(old, iterator)) { continue; }
+
+                if (destination == null) { destination = new SerializedObject(others); }
+                destination.CopyFromSerializedProperty(iterator);
+            }
+
+            if (destination != null)
+            {
+                destination.ApplyModifiedProperties();
+                destination.Dispose();
+            }
+        }
+
         public static void DrawAnim(Anim anim, Object targetObject, float width)
         {
             anim.UpdateAnimBools();

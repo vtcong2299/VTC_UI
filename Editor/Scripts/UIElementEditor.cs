@@ -167,9 +167,14 @@ namespace Vtcong.Core.Editor
 
         void AddMissingComponents()
         {
-            if (uiElement.GetComponent<Canvas>() == null) { uiElement.gameObject.AddComponent<Canvas>(); }
-            if (uiElement.GetComponent<CanvasGroup>() == null) { uiElement.gameObject.AddComponent<CanvasGroup>(); }
-            if (uiElement.GetComponent<GraphicRaycaster>() == null) { uiElement.gameObject.AddComponent<GraphicRaycaster>(); }
+            foreach (var t in targets)
+            {
+                var element = (UIElement)t;
+                if (element == null) { continue; }
+                if (element.GetComponent<Canvas>() == null) { element.gameObject.AddComponent<Canvas>(); }
+                if (element.GetComponent<CanvasGroup>() == null) { element.gameObject.AddComponent<CanvasGroup>(); }
+                if (element.GetComponent<GraphicRaycaster>() == null) { element.gameObject.AddComponent<GraphicRaycaster>(); }
+            }
         }
 
         public override void OnInspectorGUI()
@@ -230,15 +235,26 @@ namespace Vtcong.Core.Editor
                     QUI.Space(20 * showCustomStartPosition.faded);
                     if (QUI.GhostButton("Get Position", QColors.Color.Blue, tempFloat * showCustomStartPosition.faded, 16 * showCustomStartPosition.faded))
                     {
-                        customStartAnchoredPosition.vector3Value = uiElement.RectTransform.anchoredPosition3D;
+                        // mỗi panel lấy vị trí của chính nó, không chép vị trí panel đầu sang các panel khác
+                        foreach (var t in targets)
+                        {
+                            var element = (UIElement)t;
+                            using var so = new SerializedObject(element);
+                            so.FindProperty("customStartAnchoredPosition").vector3Value = element.RectTransform.anchoredPosition3D;
+                            so.ApplyModifiedProperties();
+                        }
                     }
 
                     QUI.Space(SPACE_4);
 
                     if (QUI.GhostButton("Set Position", QColors.Color.Blue, tempFloat * showCustomStartPosition.faded, 16 * showCustomStartPosition.faded))
                     {
-                        Undo.RecordObject(uiElement.RectTransform, "SetPosition");
-                        uiElement.RectTransform.anchoredPosition3D = customStartAnchoredPosition.vector3Value;
+                        foreach (var t in targets)
+                        {
+                            var element = (UIElement)t;
+                            Undo.RecordObject(element.RectTransform, "SetPosition");
+                            element.RectTransform.anchoredPosition3D = element.customStartAnchoredPosition;
+                        }
                     }
 
                     QUI.Space(SPACE_4);
@@ -263,7 +279,7 @@ namespace Vtcong.Core.Editor
             QUI.BeginHorizontal(width);
             {
                 DrawMainBar("In Animations", uiElement.InAnimationsEnabled, loadInAnimationsPresetAtRuntime, showInAnimations, inAnimationsNewPreset, width, BarHeight);
-                DrawMainGhostButtons(AnimType.In, BarHeight, BarHeight);
+                DUIUtils.DrawMultiEdit(targets, "inAnimations", () => DrawMainGhostButtons(AnimType.In, BarHeight, BarHeight));
             }
             QUI.EndHorizontal();
 
@@ -279,7 +295,7 @@ namespace Vtcong.Core.Editor
                     {
                         QUI.Space(SPACE_2 * showInAnimations.faded);
                         QUI.Space(SPACE_2 * showInAnimations.faded);
-                        DUIUtils.DrawAnim(uiElement.inAnimations, uiElement, width - SPACE_8); //draw in animations - generic method
+                        DUIUtils.DrawMultiEdit(targets, "inAnimations", () => DUIUtils.DrawAnim(uiElement.inAnimations, uiElement, width - SPACE_8)); //draw in animations - generic method
                         QUI.Space(SPACE_8 * showInAnimations.faded);
                         DrawInAnimationsEvents(width - SPACE_8);
                         QUI.Space(SPACE_16 * showInAnimations.faded);
@@ -308,7 +324,7 @@ namespace Vtcong.Core.Editor
             QUI.BeginHorizontal(width);
             {
                 DrawMainBar("Out Animations", uiElement.OutAnimationsEnabled, loadOutAnimationsPresetAtRuntime, showOutAnimations, outAnimationsNewPreset, width, BarHeight);
-                DrawMainGhostButtons(AnimType.Out, BarHeight, BarHeight);
+                DUIUtils.DrawMultiEdit(targets, "outAnimations", () => DrawMainGhostButtons(AnimType.Out, BarHeight, BarHeight));
             }
             QUI.EndHorizontal();
 
@@ -324,7 +340,7 @@ namespace Vtcong.Core.Editor
                     {
                         QUI.Space(SPACE_2 * showOutAnimations.faded);
                         QUI.Space(SPACE_2 * showOutAnimations.faded);
-                        DUIUtils.DrawAnim(uiElement.outAnimations, uiElement, width - SPACE_8); //draw out animations - generic method
+                        DUIUtils.DrawMultiEdit(targets, "outAnimations", () => DUIUtils.DrawAnim(uiElement.outAnimations, uiElement, width - SPACE_8)); //draw out animations - generic method
                         QUI.Space(SPACE_8 * showOutAnimations.faded);
                         DrawOutAnimationsEvents(width - SPACE_8);
                         QUI.Space(SPACE_16 * showOutAnimations.faded);

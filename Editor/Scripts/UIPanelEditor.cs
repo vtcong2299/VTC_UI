@@ -56,7 +56,12 @@ namespace Vtcong.Core.Editor
             
             if (newColorBackground.boolValue)
             {
-                backgroundColor.colorValue = QUI.ColorField(backgroundColor.colorValue, true, true, false);
+                // chỉ ghi khi người dùng đổi màu, nếu không chọn nhiều panel sẽ chép màu của panel đầu sang tất cả
+                EditorGUI.showMixedValue = backgroundColor.hasMultipleDifferentValues;
+                EditorGUI.BeginChangeCheck();
+                var color = QUI.ColorField(backgroundColor.colorValue, true, true, false);
+                if (EditorGUI.EndChangeCheck()) { backgroundColor.colorValue = color; }
+                EditorGUI.showMixedValue = false;
             }
             GUI.enabled = true;
             base.DrawSettings(width);
