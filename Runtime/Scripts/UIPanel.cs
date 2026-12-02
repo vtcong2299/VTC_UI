@@ -1,6 +1,8 @@
 ﻿using System.Collections;
 using TMPro;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -145,7 +147,7 @@ namespace Vtcong.Core
 
         public override void Show(bool instantAction)
         {
-            if(isVisible == false)
+            if(Application.isPlaying && isVisible == false)
             {
                 CheckShowBackground(instantAction);
             }
@@ -154,7 +156,7 @@ namespace Vtcong.Core
 
         public override void Hide(bool instantAction, bool shouldDisable)
         {
-            if (isVisible)
+            if (Application.isPlaying && isVisible)
             {
                 CheckHideBackground(instantAction);
             }

@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -266,6 +268,8 @@ namespace Vtcong.Core
             m_canvas = Canvas;
             m_canvasGroup = CanvasGroup;
             m_graphicRaycaster = GraphicRaycaster;
+            // a canvas left off by an edit-mode Hide must not keep a visible-at-start element invisible
+            Canvas.enabled = true;
             if(disableGraphicRaycaster)
             {
                 GraphicRaycaster.enabled = false;
@@ -501,6 +505,12 @@ namespace Vtcong.Core
         /// <param name="instantAction">If set to <c>true</c> it will execute the animations in 0 seconds and with 0 delay</param>
         public virtual void Show(bool instantAction)
         {
+            if(!Application.isPlaying)
+            {
+                SetVisibleInEditMode(true);
+                return;
+            }
+
             if(cHide != null)
             {
                 isVisible = false;
@@ -584,6 +594,12 @@ namespace Vtcong.Core
         /// <param name="instantAction">If set to <c>true</c> it will execute the animations in 0 seconds and with 0 delay</param>
         public virtual void Hide(bool instantAction, bool shouldDisable)
         {
+            if(!Application.isPlaying)
+            {
+                SetVisibleInEditMode(false);
+                return;
+            }
+
             if(cShow != null)
             {
                 isVisible = true;
@@ -734,6 +750,25 @@ namespace Vtcong.Core
         /// Internal method that is used to disable the Canvas and the GraphicRaycaster when the UIElement is hidden and to enable them when the UIElement is visible. This manages the draw calls without setting the gameObject's active state to false.
         /// </summary>
         /// <param name="isEnabled"></param>
+        // edit mode has no Awake, coroutines or tweens, so Show/Hide only toggle the canvas and never touch scale or alpha
+        void SetVisibleInEditMode(bool visible)
+        {
+#if UNITY_EDITOR
+            Undo.RecordObject(Canvas, visible ? "Show UIElement" : "Hide UIElement");
+            if(visible && RectTransform.localScale == Vector3.zero)
+            {
+                Undo.RecordObject(RectTransform, "Show UIElement");
+                RectTransform.localScale = Vector3.one;
+            }
+            if(visible && CanvasGroup.alpha <= 0f)
+            {
+                Undo.RecordObject(CanvasGroup, "Show UIElement");
+                CanvasGroup.alpha = 1f;
+            }
+#endif
+            Canvas.enabled = visible;
+        }
+
         void ToggleCanvasAndGraphicRaycaster(bool isEnabled)
         {
             Canvas.enabled = isEnabled;

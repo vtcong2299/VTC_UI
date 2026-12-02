@@ -4,6 +4,15 @@ Tất cả thay đổi đáng chú ý của VTC UI được ghi ở đây.
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [2.0.3] - 2026-12-02
+
+### Fixed
+- Bấm Hide khi không Play làm scale và alpha về 0, bấm Show không hiện lại. Khi không Play, Show / Hide
+  giờ chỉ bật / tắt Canvas, không đụng scale, alpha hay nền. Show cũng sửa lại panel đã bị scale 0 /
+  alpha 0 do lỗi cũ.
+- Canvas bị tắt bởi Hide lúc không Play được bật lại khi vào Play, panel hiện lúc bắt đầu không bị ẩn.
+- `using UnityEditor` trong UIElement / UIPanel được bọc `#if UNITY_EDITOR`, không làm hỏng bản build.
+
 ## [2.0.2] - 2026-12-02
 
 ### Fixed
