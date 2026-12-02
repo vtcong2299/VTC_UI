@@ -4,6 +4,13 @@ Tất cả thay đổi đáng chú ý của VTC UI được ghi ở đây.
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [2.0.0] - 2026-12-02
+
+### Removed
+- Thư mục `Runtime/Scripts/_Orther` (UIAnim, EdgeSlide, ReplaceTMPFont, HighlightPanel,
+  HighlightItem, RaycastHole, BackGroundsMask, MaskFixForHighlight). Các component này không còn
+  nằm trong package.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added
