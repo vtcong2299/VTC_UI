@@ -1,0 +1,22 @@
+# Changelog
+
+Tất cả thay đổi đáng chú ý của VTC UI được ghi ở đây.
+Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
+đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
+
+## [1.0.0] - 2026-12-02
+
+### Added
+- Tách phần UI và GuideMask từ VTC Core 2.0.0 thành package riêng. Tên assembly
+  (`vtcong.ui.runtime`, `vtcong.ui.editor`), namespace, tên class và GUID của script giữ nguyên.
+- `EdgeSlide`: dạt nút/icon ra biên màn hình khi panel ẩn, dạt về khi panel hiện.
+- `UIAnim` bản mới: thêm FadeIn, SlideIn, Drop, Tada, Flip, Blink.
+
+### Changed
+- `vtcong.ui.runtime` không còn tham chiếu `vtcong.core.runtime`.
+- Đường dẫn tài nguyên Editor đổi từ `Packages/com.nabagame.ui/Editor` sang
+  `Packages/com.vtcong.ui/Editor`.
+
+### Removed
+- `UIAnimType.Rubber`, `UIAnimType.MoveX`, `UIAnimType.MoveY`. Prefab đang dùng các kiểu này cần
+  chọn lại kiểu anim.

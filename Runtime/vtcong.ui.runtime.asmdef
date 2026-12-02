@@ -1,0 +1,20 @@
+{
+    "name": "vtcong.ui.runtime",
+    "rootNamespace": "Vtcong.UI",
+    "references": [
+        "UnityEngine.UI",
+        "vtcong.extensions.runtime",
+        "vtcong.event.runtime",
+        "vtcong.singleton.runtime",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

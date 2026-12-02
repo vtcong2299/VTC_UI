@@ -1,0 +1,22 @@
+{
+    "name": "vtcong.ui.editor",
+    "rootNamespace": "Vtcong.UI.Editor",
+    "references": [
+        "UnityEngine.UI",
+        "vtcong.extensions.runtime",
+        "vtcong.event.runtime",
+        "vtcong.ui.runtime",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
