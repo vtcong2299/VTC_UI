@@ -1,6 +1,6 @@
 {
   "name": "com.vtcong.ui",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "VTC UI",
   "description": "Khung UI: BaseUI, UIPanel, UIElement, UIButton, UIAnimator (DOTween), UIManagerSingleton, UIAnim, EdgeSlide, GuideMask, Highlight. Tu cai VTC Singleton, Extensions, Event.",
   "unity": "2021.3",

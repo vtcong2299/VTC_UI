@@ -72,6 +72,8 @@ namespace NabaGame.UI
             _stateKnown = true;
             _shown = true;
             _onHidden = null;
+            // lúc ẩn LayoutGroup có thể đã đổi (padding, bật/tắt nút): lấy lại Home theo layout hiện tại
+            if (restingHidden) CaptureHomes(true);
             // LayoutGroup có thể đã kéo nút về chỗ cũ trong lúc ẩn: đặt lại ra biên để vẫn có anim dạt vào
             if (restingHidden && !instant) Play(false, true);
             Play(true, instant);
@@ -138,14 +140,16 @@ namespace NabaGame.UI
             }
         }
 
-        // nút đang đứng yên ở chỗ hiện: chụp lại Home vì LayoutGroup có thể đã xếp lại (bật/tắt nút anh em)
-        private void CaptureHomes()
+        // chụp lại Home vì LayoutGroup có thể đã xếp lại (bật/tắt nút anh em, đổi padding);
+        // layoutOnly: nút đang ẩn ngoài biên, chỉ lấy lại nút do LayoutGroup xếp (nút khác giữ Home cũ)
+        private void CaptureHomes(bool layoutOnly = false)
         {
             foreach (Item item in _items)
             {
                 if (item.Target == null) continue;
-                if (item.Target.parent is RectTransform parent && parent.GetComponent<UnityEngine.UI.LayoutGroup>() != null)
-                    UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(parent);
+                bool inLayout = item.Target.parent is RectTransform parent && parent.GetComponent<UnityEngine.UI.LayoutGroup>() != null;
+                if (inLayout) UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)item.Target.parent);
+                else if (layoutOnly) continue;
                 item.Home = item.Target.anchoredPosition;
             }
         }

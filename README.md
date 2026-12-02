@@ -45,6 +45,7 @@ Cài bằng git URL **không gắn tag** để nút Update của Package Manager
 | `UIAnim` | Anim lặp hoặc phát một lần cho nút/icon (Scale, Pulse, Bounce, Shake, Float, Spin, Move, FadeIn, Tada, Flip, Blink...) |
 | `EdgeSlide` | Dạt nút/icon ra 4 biên khi panel ẩn và dạt về chỗ cũ khi panel hiện |
 | `GuideMask` | Mask khoét lỗ cho tutorial (namespace `Vtcong.Tutorial`) |
+| `ReplaceTMPFont` | Nút Odin đổi mọi TMP_Text trong scene đang dùng `oldFont` sang `newFont` |
 | `HighlightPanel`, `HighlightItem`, `RaycastHole`, `BackGroundsMask`, `MaskFixForHighlight` | Làm nổi một phần tử UI và chặn click phần còn lại |
 
 Tạo panel: chuột phải vào Canvas > **UI > UIPanel**.
