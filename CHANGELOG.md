@@ -4,6 +4,28 @@ Tất cả thay đổi đáng chú ý của VTC UI được ghi ở đây.
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [3.0.0] - 2026-12-02
+
+### Changed
+- Bản sao `DOTweenModuleUI` chuyển từ `Vtcong.Core` sang `Vtcong.Core.Tweening`. File dùng cả
+  `DG.Tweening` lẫn `Vtcong.Core` không còn lỗi gọi mơ hồ `DOFade`, `DOAnchorPos`... Code trong asmdef
+  riêng đang dùng các extension này qua `using Vtcong.Core` cần thêm `using Vtcong.Core.Tweening;`.
+
+### Fixed
+- Tắt animation click của UIButton thì OnClick không chạy. Giờ OnClick luôn chạy; có animation và bật
+  `waitForOnClickAnimation` thì chờ đúng thời lượng của animation đang dùng (Punch hoặc State).
+- `OnInAnimationStart/Finish`, `OnOutAnimationStart/Finish` của BaseUI không bao giờ được gọi. Giờ
+  chúng chạy theo sự kiện In/Out của panel. Sự kiện Out dùng thời lượng của Out animation.
+- Gọi Show khi panel đang tắt (do `disableWhenHidden` hoặc chưa từng bật) thì nền tối hiện nhưng
+  panel không hiện. Show giờ bật lại GameObject trước, và hide @START không ẩn lại panel đã được Show.
+- Show/Hide liên tục làm panel chớp sáng hoặc nhảy vị trí. Animation mới đi tiếp từ trạng thái hiện
+  tại, và sự kiện của lần Show/Hide bị ngắt không còn chạy muộn.
+- Destroy panel đang hiện thì nền tối ở lại. Nền giờ được trả về UI manager.
+- Tween hồi về sau punch không chạy khi `timeScale = 0`, nên OnComplete không được gọi lúc pause.
+- UIButton tự tạo EventSystem với `StandaloneInputModule`, báo lỗi mỗi frame ở project chỉ dùng
+  Input System mới. Giờ dùng `InputSystemUIInputModule` khi project dùng Input System.
+- Panel không bật In animation (hoặc Out animation) thì Show (hoặc Hide) không còn bật/tắt nền tối.
+
 ## [2.0.3] - 2026-12-02
 
 ### Fixed

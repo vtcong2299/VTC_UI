@@ -83,6 +83,13 @@ namespace Vtcong.Core
         {
             base.SetupElement();
 
+            if (ShowRequestedBeforeSetup)
+            {
+                // Show already ran (for example on a panel that started inactive), hide/animate  must not undo it
+                CheckShowBackground(true);
+                return;
+            }
+
             if (animateAtStart)
             {
                 HideUiElement(true);
@@ -147,7 +154,8 @@ namespace Vtcong.Core
 
         public override void Show(bool instantAction)
         {
-            if(Application.isPlaying && isVisible == false)
+            // activate first, otherwise the background shows while the inactive panel cannot
+            if(Application.isPlaying && InAnimationsEnabled && ActivateForShow() && isVisible == false)
             {
                 CheckShowBackground(instantAction);
             }
@@ -156,11 +164,22 @@ namespace Vtcong.Core
 
         public override void Hide(bool instantAction, bool shouldDisable)
         {
-            if (Application.isPlaying && isVisible)
+            if (Application.isPlaying && OutAnimationsEnabled && isVisible)
             {
                 CheckHideBackground(instantAction);
             }
             base.Hide(instantAction, shouldDisable);
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            // return the background to the pool, otherwise it stays on screen after the panel is destroyed
+            if (bg != null && (UIManager as Object) != null && bg.gameObject.activeInHierarchy)
+            {
+                UIManager.HideBackgroundPanel(bg, true);
+            }
+            bg = null;
         }
     }
 }

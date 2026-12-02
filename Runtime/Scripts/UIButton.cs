@@ -232,12 +232,22 @@ namespace Vtcong.Core
         {
             get
             {
-                if(EventSystem.current == null)
-                {
-                    new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
-                }
+                if(EventSystem.current == null) { CreateEventSystem(); }
                 return EventSystem.current == null ? false : EventSystem.current.currentSelectedGameObject == gameObject;
             }
+        }
+
+        // StandaloneInputModule throws every frame when only the new Input System is active, so pick the module that matches the project
+        static void CreateEventSystem()
+        {
+            var go = new GameObject("EventSystem", typeof(EventSystem));
+#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+            var inputSystemModule = System.Type.GetType("UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+            if(inputSystemModule != null) { go.AddComponent(inputSystemModule); }
+            else { Debug.LogWarning("[UIButton] Created an EventSystem without an input module: the Input System UI module was not found."); }
+#else
+            go.AddComponent<StandaloneInputModule>();
+#endif
         }
         /// <summary>
         /// Internal variable that holds a reference to the RectTransform component.
@@ -290,7 +300,6 @@ namespace Vtcong.Core
         private bool isControlledByLayoutGroup = false;
 
         private WaitForSecondsRealtime waitDelaySelect;
-        private WaitForSecondsRealtime waitDelayClick;
         private WaitForSecondsRealtime waitDuration;
         private WaitForEndOfFrame waitForEnd;
         private void Reset()
@@ -490,19 +499,29 @@ namespace Vtcong.Core
         {
             if(!useOnClickAnimations)
             {
-                if(!useOnDoubleClick && !useOnLongClick) { return; }
+                SendButtonClick();
+                return;
             }
 
+            float duration = 0f;
             switch(onClickAnimationType)
             {
-                case ButtonAnimationType.Punch: ExecutePunch(onClickPunch, deselectButtonOnClick); break;
-                case ButtonAnimationType.State: ExecuteState(onClickState, deselectButtonOnClick); break;
+                case ButtonAnimationType.Punch:
+                    ExecutePunch(onClickPunch, deselectButtonOnClick);
+                    if(onClickPunch != null) { duration = onClickPunch.TotalDuration; }
+                    break;
+                case ButtonAnimationType.State:
+                    ExecuteState(onClickState, deselectButtonOnClick);
+                    if(onClickState != null) { duration = onClickState.TotalDuration; }
+                    break;
             }
-            if (waitDelayClick == null)
+
+            if(!waitForOnClickAnimation || duration <= 0f || !isActiveAndEnabled)
             {
-                waitDelayClick = new WaitForSecondsRealtime(onClickPunch.TotalDuration);
+                SendButtonClick();
+                return;
             }
-            StartCoroutine(iExecuteClickActionsWithDelay());
+            StartCoroutine(iExecuteClickActionsWithDelay(duration));
         }
         /// <summary>
         /// Simulates this button's click action, without playing the set on click sound and punch animation.
@@ -520,12 +539,9 @@ namespace Vtcong.Core
             if(animate) { ExecutePunch(onClickPunch, deselectButtonOnClick, forced); }
             SendButtonClick();
         }
-        IEnumerator iExecuteClickActionsWithDelay()
+        IEnumerator iExecuteClickActionsWithDelay(float duration)
         {
-            if (waitForOnClickAnimation)
-            {
-                yield return waitDelayClick;
-            }
+            yield return new WaitForSecondsRealtime(duration);
             SendButtonClick();
         }
 

@@ -256,6 +256,15 @@ namespace Vtcong.Core
         protected WaitForSecondsRealtime waitDelay;
         protected WaitForSecondsRealtime waitDuration;
 
+        private BaseUI baseUI;
+        private Coroutine cInEvents;
+        private Coroutine cOutEvents;
+        private bool setupDone;
+        /// <summary>
+        /// True when Show was called before Start ran SetupElement, so start-hidden setup must not hide the element again.
+        /// </summary>
+        protected bool ShowRequestedBeforeSetup { get; private set; }
+
 
         public void Reset()
         {
@@ -286,6 +295,14 @@ namespace Vtcong.Core
             LoadRuntimeInAnimationsPreset();
             LoadRuntimeOutAnimationsPreset();
 
+            // created here and not in Start so a Show called before Start still waits for the animation
+            waitDelay = new WaitForSecondsRealtime(inAnimations.StartDelay);
+            waitDuration = new WaitForSecondsRealtime(inAnimations.TotalDuration);
+            baseUI = GetComponent<BaseUI>();
+            OnInAnimationsStart.AddListener(InAnimationsStart);
+            OnInAnimationsFinish.AddListener(InAnimationsFinish);
+            OnOutAnimationsStart.AddListener(OutAnimationsStart);
+            OnOutAnimationsFinish.AddListener(OutAnimationsFinish);
         }
 
         void OnEnable()
@@ -298,19 +315,15 @@ namespace Vtcong.Core
         {
             if(autoRegister) { RegisterToUIManager(); }
 
-            OnInAnimationsStart.AddListener(InAnimationsStart);
-            OnInAnimationsFinish.AddListener(InAnimationsFinish);
-            OnOutAnimationsStart.AddListener(OutAnimationsStart);
-            OnOutAnimationsFinish.AddListener(OutAnimationsFinish);
-
             SetupElement();
+            setupDone = true;
         }
 
         void OnDisable()
         {
         }
 
-        void OnDestroy()
+        protected virtual void OnDestroy()
         {
             UnregisterFromUIManager();
             OnInAnimationsStart.RemoveListener(InAnimationsStart);
@@ -484,14 +497,14 @@ namespace Vtcong.Core
         /// <summary>
         /// Special reset for the UIElement's RectTransfrom that is executed before every Show.
         /// </summary>
-        void ResetBeforeShow(bool resetPosition, bool resetAlpha)
+        void ResetBeforeShow(bool resetPosition, bool resetAlpha, bool resetRotation = true, bool resetScale = true)
         {
             if(resetPosition)
             {
                 RectTransform.anchoredPosition3D = useCustomStartAnchoredPosition ? customStartAnchoredPosition : startPosition;
             }
-            RectTransform.eulerAngles = startRotation;
-            RectTransform.localScale = startScale;
+            if(resetRotation) { RectTransform.localEulerAngles = startRotation; }
+            if(resetScale) { RectTransform.localScale = startScale; }
             if(resetAlpha)
             {
                 if(CanvasGroup == null) { return; }
@@ -511,6 +524,11 @@ namespace Vtcong.Core
                 return;
             }
 
+            if(!ActivateForShow()) { return; }
+            if(!setupDone) { ShowRequestedBeforeSetup = true; }
+
+            // showing while a hide is still running continues from the current state instead of jumping back to the in-animation start
+            bool interrupted = cHide != null;
             if(cHide != null)
             {
                 isVisible = false;
@@ -528,7 +546,7 @@ namespace Vtcong.Core
             {
                 TriggerInAnimationsEvents(instantAction);
                 UIAnimator.StopAnimations(RectTransform, Anim.AnimationType.Out);
-                cShow = StartCoroutine(iShow(instantAction));
+                cShow = StartCoroutine(iShow(instantAction, interrupted));
                 isVisible = true;
                 if(disableWhenHidden && containsChildUIElements) StartCoroutine(TriggerShowInTheNextFrame(instantAction));
                 ExecuteLayoutFix();
@@ -538,15 +556,15 @@ namespace Vtcong.Core
         /// <summary>
         /// Executes the UIElement Show command in realtime.
         /// </summary>
-        IEnumerator iShow(bool instantAction)
+        IEnumerator iShow(bool instantAction, bool interrupted = false)
         {
             yield return null;
             ToggleCanvasAndGraphicRaycaster(true);
-            ResetBeforeShow(!inAnimations.move.enabled, !inAnimations.fade.enabled);
-            UIAnimator.Move(RectTransform, useCustomStartAnchoredPosition ? customStartAnchoredPosition : startPosition, inAnimations, StartMoveIn, FinishMoveIn, instantAction, false);
-            UIAnimator.Rotate(RectTransform, startRotation, inAnimations, StartRotateIn, FinishRotateIn, instantAction, false);
-            UIAnimator.Scale(RectTransform, startScale, inAnimations, StartScaleIn, FinishScaleIn, instantAction, false);
-            UIAnimator.Fade(RectTransform, startAlpha, inAnimations, StartFadeIn, FinishFadeIn, instantAction, false);
+            ResetBeforeShow(!inAnimations.move.enabled, !inAnimations.fade.enabled, !(interrupted && inAnimations.rotate.enabled), !(interrupted && inAnimations.scale.enabled));
+            UIAnimator.Move(RectTransform, useCustomStartAnchoredPosition ? customStartAnchoredPosition : startPosition, inAnimations, StartMoveIn, FinishMoveIn, instantAction, false, interrupted);
+            UIAnimator.Rotate(RectTransform, startRotation, inAnimations, StartRotateIn, FinishRotateIn, instantAction, false, interrupted);
+            UIAnimator.Scale(RectTransform, startScale, inAnimations, StartScaleIn, FinishScaleIn, instantAction, false, interrupted);
+            UIAnimator.Fade(RectTransform, startAlpha, inAnimations, StartFadeIn, FinishFadeIn, instantAction, false, interrupted);
             if(inAnimations.TotalDuration >= 0 && !instantAction)
             {
                 yield return waitDuration;
@@ -600,6 +618,8 @@ namespace Vtcong.Core
                 return;
             }
 
+            // hiding while a show is still running continues from the current state instead of jumping to full size and alpha first
+            bool interrupted = cShow != null;
             if(cShow != null)
             {
                 isVisible = true;
@@ -624,21 +644,21 @@ namespace Vtcong.Core
                     TriggerOutAnimationsEventsStart();
                 }
                 UIAnimator.StopAnimations(RectTransform, Anim.AnimationType.In);
-                cHide = StartCoroutine(iHide(instantAction, shouldDisable));
+                cHide = StartCoroutine(iHide(instantAction, shouldDisable, interrupted));
                 isVisible = false;
             }
         }
         /// <summary>
         /// Executes the UIElement Hide command in realtime.
         /// </summary>
-        IEnumerator iHide(bool instantAction, bool shouldDisable = true)
+        IEnumerator iHide(bool instantAction, bool shouldDisable = true, bool interrupted = false)
         {
             float start = Time.realtimeSinceStartup;
             UIAnimator.StopLoops(RectTransform, LOOP_ANIMATIONS_ID);
-            UIAnimator.Move(RectTransform, useCustomStartAnchoredPosition ? customStartAnchoredPosition : startPosition, outAnimations, StartMoveOut, FinishMoveOut, instantAction, false);
-            UIAnimator.Rotate(RectTransform, startRotation, outAnimations, StartRotateOut, FinishRotateOut, instantAction, false);
-            UIAnimator.Scale(RectTransform, startScale, outAnimations, StartScaleOut, FinishScaleOut, instantAction, false);
-            UIAnimator.Fade(RectTransform, startAlpha, outAnimations, StartFadeOut, FinishFadeOut, instantAction, false);
+            UIAnimator.Move(RectTransform, useCustomStartAnchoredPosition ? customStartAnchoredPosition : startPosition, outAnimations, StartMoveOut, FinishMoveOut, instantAction, false, interrupted);
+            UIAnimator.Rotate(RectTransform, startRotation, outAnimations, StartRotateOut, FinishRotateOut, instantAction, false, interrupted);
+            UIAnimator.Scale(RectTransform, startScale, outAnimations, StartScaleOut, FinishScaleOut, instantAction, false, interrupted);
+            UIAnimator.Fade(RectTransform, startAlpha, outAnimations, StartFadeOut, FinishFadeOut, instantAction, false, interrupted);
 
             if(shouldDisable)
             {
@@ -682,74 +702,73 @@ namespace Vtcong.Core
 
         #region Events
         /// <summary>
-        /// Helper method that invokes an UnityEvent after a set delay. This happens in realtime.
+        /// Invokes the start event after the animation start delay and the finish event after the whole animation, in realtime. Always waits at least one frame.
         /// </summary>
-        private Coroutine InvokeEvent(UnityEvent @event, WaitForSecondsRealtime waitDelay,bool isDelay = true)
+        IEnumerator iInvokeAnimationEvents(UnityEvent onStart, UnityEvent onFinish, float startDelay, float totalDuration)
         {
-            return StartCoroutine(InvokeEventAfterDelay(@event, waitDelay, isDelay));
+            if(startDelay > 0f) { yield return new WaitForSecondsRealtime(startDelay); }
+            else { yield return null; }
+            if(onStart != null) { onStart.Invoke(); }
+
+            float remaining = totalDuration - Mathf.Max(0f, startDelay);
+            if(remaining > 0f) { yield return new WaitForSecondsRealtime(remaining); }
+            if(onFinish != null) { onFinish.Invoke(); }
         }
-        /// <summary>
-        /// Executes invoke for the UnityEvent after the set delay. This happens in realtime.
-        /// </summary>
-        /// <param name="event"></param>
-        /// <param name="delay"></param>
-        /// <returns></returns>
-        IEnumerator InvokeEventAfterDelay(UnityEvent @event, WaitForSecondsRealtime waitDelay, bool isDelay)
+
+        void StopAnimationEvents(ref Coroutine events)
         {
-            if (isDelay)
-            {
-                if (waitDelay != null)
-                {
-                    yield return waitDelay;
-                    if (@event != null)
-                    {
-                        @event.Invoke();
-                    }
-                }
-            }
+            if(events == null) { return; }
+            StopCoroutine(events);
+            events = null;
         }
 
         /// <summary>
-        /// Internal method that invokes the In Animations UnityEvents whenever an In Animations starts.
+        /// Internal method that invokes the In Animations UnityEvents whenever an In Animations starts. Pending Out events are cancelled so a quick Show after Hide does not fire a stale Out finish.
         /// </summary>
         private void TriggerInAnimationsEvents(bool instantAction)
         {
-            InvokeEvent(OnInAnimationsStart, waitDelay);
-            InvokeEvent(OnInAnimationsFinish, waitDuration);
+            StopAnimationEvents(ref cOutEvents);
+            StopAnimationEvents(ref cInEvents);
+            cInEvents = StartCoroutine(iInvokeAnimationEvents(OnInAnimationsStart, OnInAnimationsFinish,
+                instantAction ? 0f : inAnimations.StartDelay, instantAction ? 0f : inAnimations.TotalDuration));
         }
         /// <summary>
-        /// Internal method that invokes the Out Animations UnityEvents whenever an Out Animations starts.
+        /// Internal method that invokes the Out Animations UnityEvents whenever an Out Animations starts. Pending In events are cancelled.
         /// </summary>
         private void TriggerOutAnimationsEvents()
         {
-            InvokeEvent(OnOutAnimationsStart, waitDelay);
-            InvokeEvent(OnOutAnimationsFinish, waitDuration);
+            StopAnimationEvents(ref cInEvents);
+            StopAnimationEvents(ref cOutEvents);
+            cOutEvents = StartCoroutine(iInvokeAnimationEvents(OnOutAnimationsStart, OnOutAnimationsFinish, outAnimations.StartDelay, outAnimations.TotalDuration));
         }
 
+        /// <summary>
+        /// Instant hide (for example hide @START) fires no Out events, it only cancels the pending ones.
+        /// </summary>
         private void TriggerOutAnimationsEventsStart()
         {
-            InvokeEvent(OnOutAnimationsStart, waitDelay, false);
-            InvokeEvent(OnOutAnimationsFinish, waitDuration, false);
+            StopAnimationEvents(ref cInEvents);
+            StopAnimationEvents(ref cOutEvents);
         }
 
         #endregion
 
-        void InAnimationsStart()
-        {
-
-        }
-        void InAnimationsFinish() { }
-
-        void OutAnimationsStart()
-        {
-
-        }
-        void OutAnimationsFinish() { }
+        void InAnimationsStart() { if(baseUI != null) { baseUI.OnInAnimationStart(); } }
+        void InAnimationsFinish() { if(baseUI != null) { baseUI.OnInAnimationFinish(); } }
+        void OutAnimationsStart() { if(baseUI != null) { baseUI.OnOutAnimationStart(); } }
+        void OutAnimationsFinish() { if(baseUI != null) { baseUI.OnOutAnimationFinish(); } }
 
         /// <summary>
-        /// Internal method that is used to disable the Canvas and the GraphicRaycaster when the UIElement is hidden and to enable them when the UIElement is visible. This manages the draw calls without setting the gameObject's active state to false.
+        /// Activates this GameObject when it was turned off (for example by disableWhenHidden) so Show can run. Returns false when a parent is inactive.
         /// </summary>
-        /// <param name="isEnabled"></param>
+        protected bool ActivateForShow()
+        {
+            if(!gameObject.activeSelf) { gameObject.SetActive(true); }
+            if(gameObject.activeInHierarchy) { return true; }
+            Debug.LogWarning("[UI] [" + name + "] Cannot SHOW the UIElement because a parent GameObject is inactive.", this);
+            return false;
+        }
+
         // edit mode has no Awake, coroutines or tweens, so Show/Hide only toggle the canvas and never touch scale or alpha
         void SetVisibleInEditMode(bool visible)
         {
@@ -769,6 +788,10 @@ namespace Vtcong.Core
             Canvas.enabled = visible;
         }
 
+        /// <summary>
+        /// Internal method that is used to disable the Canvas and the GraphicRaycaster when the UIElement is hidden and to enable them when the UIElement is visible. This manages the draw calls without setting the gameObject's active state to false.
+        /// </summary>
+        /// <param name="isEnabled"></param>
         void ToggleCanvasAndGraphicRaycaster(bool isEnabled)
         {
             Canvas.enabled = isEnabled;

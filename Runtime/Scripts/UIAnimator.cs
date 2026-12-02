@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Vtcong.Core.Tweening;
 using System;
 using UnityEngine;
 using UnityEngine.Events;
@@ -156,7 +157,7 @@ namespace Vtcong.Core
         /// <param name="OnComplete">Callback listener.</param>
         /// <param name="instantAnimation">If true, the animation will happen instantly (without creating a tween).</param>
         /// <param name="forced">If true, it will initiate this animation, regardless if it's enabled or not.</param>
-        public static void Move(RectTransform target, Vector3 startPosition, Anim animation, UnityAction OnStart, UnityAction OnComplete, bool instantAnimation = false, bool forced = false)
+        public static void Move(RectTransform target, Vector3 startPosition, Anim animation, UnityAction OnStart, UnityAction OnComplete, bool instantAnimation = false, bool forced = false, bool fromCurrent = false)
         {
             if(!animation.move.enabled) { if(!forced) { return; } }
             string tweenId = "";
@@ -165,12 +166,12 @@ namespace Vtcong.Core
             {
                 case Anim.AnimationType.In:
                     targetPosition = startPosition;
-                    target.anchoredPosition3D = GetTargetPosition(target, startPosition, animation);
+                    if(!fromCurrent) { target.anchoredPosition3D = GetTargetPosition(target, startPosition, animation); }
                     tweenId = GetTweenId(target, TweenIdType.Move, TweenIdAnimation.In);
                     break;
                 case Anim.AnimationType.Out:
                     targetPosition = GetTargetPosition(target, startPosition, animation);
-                    target.anchoredPosition3D = startPosition;
+                    if(!fromCurrent) { target.anchoredPosition3D = startPosition; }
                     tweenId = GetTweenId(target, TweenIdType.Move, TweenIdAnimation.Out);
                     break;
                 case Anim.AnimationType.State:
@@ -240,7 +241,7 @@ namespace Vtcong.Core
         /// <param name="OnComplete">Callback listener.</param>
         /// <param name="instantAnimation">If true, the animation will happen instantly (without creating a tween).</param>
         /// <param name="forced">If true, it will initiate this animation, regardless if it's enabled or not.</param>
-        public static void Rotate(RectTransform target, Vector3 startRotation, Anim animation, UnityAction OnStart, UnityAction OnComplete, bool instantAnimation = false, bool forced = false)
+        public static void Rotate(RectTransform target, Vector3 startRotation, Anim animation, UnityAction OnStart, UnityAction OnComplete, bool instantAnimation = false, bool forced = false, bool fromCurrent = false)
         {
             if(!animation.rotate.enabled) { if(!forced) { return; } }
             string tweenId = "";
@@ -249,12 +250,12 @@ namespace Vtcong.Core
             {
                 case Anim.AnimationType.In:
                     targetRotation = startRotation;
-                    target.localRotation = Quaternion.Euler(animation.rotate.rotation);
+                    if(!fromCurrent) { target.localRotation = Quaternion.Euler(animation.rotate.rotation); }
                     tweenId = GetTweenId(target, TweenIdType.Rotate, TweenIdAnimation.In);
                     break;
                 case Anim.AnimationType.Out:
                     targetRotation = animation.rotate.rotation;
-                    target.localRotation = Quaternion.Euler(startRotation);
+                    if(!fromCurrent) { target.localRotation = Quaternion.Euler(startRotation); }
                     tweenId = GetTweenId(target, TweenIdType.Rotate, TweenIdAnimation.Out);
                     break;
                 case Anim.AnimationType.State:
@@ -293,7 +294,7 @@ namespace Vtcong.Core
         /// <param name="OnComplete">Callback listener.</param>
         /// <param name="instantAnimation">If true, the animation will happen instantly (without creating a tween).</param>
         /// <param name="forced">If true, it will initiate this animation, regardless if it's enabled or not.</param>
-        public static void Scale(RectTransform target, Vector3 startScale, Anim animation, UnityAction OnStart, UnityAction OnComplete, bool instantAnimation = false, bool forced = false)
+        public static void Scale(RectTransform target, Vector3 startScale, Anim animation, UnityAction OnStart, UnityAction OnComplete, bool instantAnimation = false, bool forced = false, bool fromCurrent = false)
         {
             if(!animation.scale.enabled) { if(!forced) { return; } }
             string tweenId = "";
@@ -302,12 +303,12 @@ namespace Vtcong.Core
             {
                 case Anim.AnimationType.In:
                     targetScale = startScale;
-                    target.localScale = animation.scale.scale;
+                    if(!fromCurrent) { target.localScale = animation.scale.scale; }
                     tweenId = GetTweenId(target, TweenIdType.Scale, TweenIdAnimation.In);
                     break;
                 case Anim.AnimationType.Out:
                     targetScale = animation.scale.scale;
-                    target.localScale = startScale;
+                    if(!fromCurrent) { target.localScale = startScale; }
                     tweenId = GetTweenId(target, TweenIdType.Scale, TweenIdAnimation.Out);
                     break;
                 case Anim.AnimationType.State:
@@ -345,25 +346,25 @@ namespace Vtcong.Core
         /// <param name="OnComplete">Callback listener.</param>
         /// <param name="instantAnimation">If true, the animation will happen instantly (without creating a tween).</param>
         /// <param name="forced">If true, it will initiate this animation, regardless if it's enabled or not.</param>
-        public static void Fade(RectTransform target, float startAlpha, Anim animation, UnityAction OnStart, UnityAction OnComplete, bool instantAnimation = false, bool forced = false)
+        public static void Fade(RectTransform target, float startAlpha, Anim animation, UnityAction OnStart, UnityAction OnComplete, bool instantAnimation = false, bool forced = false, bool fromCurrent = false)
         {
             if(!animation.fade.enabled) { if(!forced) { return; } }
             string tweenId = "";
             CanvasGroup canvasGroup = target.GetComponent<CanvasGroup>() != null ? target.GetComponent<CanvasGroup>() : target.gameObject.AddComponent<CanvasGroup>();
-            canvasGroup.alpha = startAlpha;
+            if(!fromCurrent) { canvasGroup.alpha = startAlpha; }
             float targetAlpha = 0;
             switch(animation.animationType)
             {
                 case Anim.AnimationType.In:
                     targetAlpha = startAlpha;
-                    canvasGroup.alpha = 0;
+                    if(!fromCurrent) { canvasGroup.alpha = 0; }
                     canvasGroup.interactable = true;
                     canvasGroup.blocksRaycasts = true;
                     tweenId = GetTweenId(target, TweenIdType.Fade, TweenIdAnimation.In);
                     break;
                 case Anim.AnimationType.Out:
                     targetAlpha = 0;
-                    canvasGroup.alpha = startAlpha;
+                    if(!fromCurrent) { canvasGroup.alpha = startAlpha; }
                     canvasGroup.interactable = false;
                     canvasGroup.blocksRaycasts = false;
                     tweenId = GetTweenId(target, TweenIdType.Fade, TweenIdAnimation.Out);
@@ -680,7 +681,7 @@ namespace Vtcong.Core
                   .OnStart(() => { if(OnStart != null) { OnStart.Invoke(); } })
                   .OnComplete(() =>
                   {
-                      target.DOAnchorPos(startPosition, DEFAULT_DURATION_ONCOMPLETE).OnComplete(() =>
+                      target.DOAnchorPos(startPosition, DEFAULT_DURATION_ONCOMPLETE).SetUpdate(isTimeScaleIndependent).OnComplete(() =>
                                                                                                {
                                                                                                    if(OnComplete != null)
                                                                                                    {
@@ -706,7 +707,7 @@ namespace Vtcong.Core
                   .SetDelay(punch.rotate.startDelay)
                   .SetUpdate(isTimeScaleIndependent)
                   .OnStart(() => { if(OnStart != null) { OnStart.Invoke(); } })
-                  .OnComplete(() => { target.DOLocalRotate(startRotation, DEFAULT_DURATION_ONCOMPLETE).OnComplete(() => { if(OnComplete != null) { OnComplete.Invoke(); } }).Play(); })
+                  .OnComplete(() => { target.DOLocalRotate(startRotation, DEFAULT_DURATION_ONCOMPLETE).SetUpdate(isTimeScaleIndependent).OnComplete(() => { if(OnComplete != null) { OnComplete.Invoke(); } }).Play(); })
                   .Play();
         }
         /// <summary>
@@ -724,7 +725,7 @@ namespace Vtcong.Core
                   .SetDelay(punch.scale.startDelay)
                   .SetUpdate(isTimeScaleIndependent)
                   .OnStart(() => { if(OnStart != null) { OnStart.Invoke(); } })
-                  .OnComplete(() => { target.DOScale(startScale, DEFAULT_DURATION_ONCOMPLETE).OnComplete(() => { if(OnComplete != null) { OnComplete.Invoke(); } }).Play(); })
+                  .OnComplete(() => { target.DOScale(startScale, DEFAULT_DURATION_ONCOMPLETE).SetUpdate(isTimeScaleIndependent).OnComplete(() => { if(OnComplete != null) { OnComplete.Invoke(); } }).Play(); })
                   .Play();
         }
         #endregion

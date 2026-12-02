@@ -32,8 +32,10 @@ https://github.com/vtcong2299/VTC_UI.git
 | **DOTween** | Toàn bộ animation dùng `DG.Tweening` | [Asset Store](https://assetstore.unity.com/packages/tools/animation/dotween-hotween-v2-27676) (bản free đủ dùng) |
 
 Thiếu Odin hoặc DOTween thì package **không biên dịch được**. Các extension tween cho UI
-(`DOFade`, `DOAnchorPos`...) dùng bản `Vtcong.Core.DOTweenModuleUI` đi kèm package, vì assembly
-của package không thấy được module DOTween nằm trong `Assets/Plugins`.
+(`DOFade`, `DOAnchorPos`...) dùng bản `Vtcong.Core.Tweening.DOTweenModuleUI` đi kèm package, vì assembly
+của package không thấy được module DOTween nằm trong `Assets/Plugins`. Bản này nằm ở namespace riêng nên
+file dùng cả `DG.Tweening` lẫn `Vtcong.Core` không bị gọi mơ hồ. Code nằm trong một asmdef riêng (không
+thấy module DOTween gốc) muốn dùng các extension này thì thêm `using Vtcong.Core.Tweening;`.
 
 ## Cập nhật
 
