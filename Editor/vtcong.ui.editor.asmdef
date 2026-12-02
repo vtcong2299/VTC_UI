@@ -16,7 +16,15 @@
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
+    "defineConstraints": [
+        "VTC_HAS_SINGLETON",
+        "VTC_HAS_EXTENSIONS",
+        "VTC_HAS_EVENT"
+    ],
+    "versionDefines": [
+        { "name": "com.vtcong.singleton", "expression": "0.0.1", "define": "VTC_HAS_SINGLETON" },
+        { "name": "com.vtcong.extensions", "expression": "0.0.1", "define": "VTC_HAS_EXTENSIONS" },
+        { "name": "com.vtcong.event", "expression": "0.0.1", "define": "VTC_HAS_EVENT" }
+    ],
     "noEngineReferences": false
 }

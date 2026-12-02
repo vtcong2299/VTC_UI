@@ -4,6 +4,13 @@ Tất cả thay đổi đáng chú ý của VTC UI được ghi ở đây.
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [2.0.1] - 2026-12-02
+
+### Fixed
+- Cài bằng git URL vào project chưa có VTC Singleton, Extensions, Event thì các package này được tự
+  cài. Trước đây lỗi biên dịch do thiếu phụ thuộc chặn editor nạp lại, nên bộ tự cài không bao giờ
+  chạy. Assembly runtime và editor giờ chỉ biên dịch khi đã có đủ ba package đó.
+
 ## [2.0.0] - 2026-12-02
 
 ### Removed

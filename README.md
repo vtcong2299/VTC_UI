@@ -17,6 +17,11 @@ https://github.com/vtcong2299/VTC_UI.git
 > [VTC Singleton](https://github.com/vtcong2299/VTC_Singleton),
 > [VTC Extensions](https://github.com/vtcong2299/VTC_Extensions),
 > [VTC Event](https://github.com/vtcong2299/VTC_Event).
+>
+> Trong lúc chờ cài, Unity tạm bỏ qua code của VTC UI (không báo lỗi biên dịch); cài xong thì
+> package biên dịch đầy đủ. Các package trên phải được cài dưới dạng package (git URL hoặc thư mục
+> trong `Packages/`). Nếu chép chúng thẳng vào `Assets/`, thêm `VTC_HAS_SINGLETON`,
+> `VTC_HAS_EXTENSIONS`, `VTC_HAS_EVENT` vào **Project Settings > Player > Scripting Define Symbols**.
 
 ### Bắt buộc phải có sẵn trong project
 
